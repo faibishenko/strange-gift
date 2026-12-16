@@ -63,6 +63,49 @@
       };
     },
     // Значение свойства, которое может быть функцией
-    val: (v, self) => (typeof v === 'function' ? v(self) : v)
+    val: (v, self) => (typeof v === 'function' ? v(self) : v),
+    // Склонение: plural(5, 'день', 'дня', 'дней') → 'дней'
+    plural: (n, one, few, many) => {
+      const a = Math.abs(n) % 100, b = a % 10;
+      if (a > 10 && a < 20) return many;
+      if (b === 1) return one;
+      if (b >= 2 && b <= 4) return few;
+      return many;
+    },
+    // Целые календарные дни от GIFT_CONFIG.relationshipStart до date (по локальной дате).
+    // 25.07.2026 → 31.12.2026 = 159. До начала — 0.
+    daysTogether: (date) => {
+      const s = startDate();
+      if (!s) return 0;
+      const d = date || new Date();
+      const a = Date.UTC(s.y, s.m, s.d);
+      const b = Date.UTC(d.getFullYear(), d.getMonth(), d.getDate());
+      return Math.max(0, Math.round((b - a) / 86400000));
+    },
+    // Полные календарные месяцы вместе (25.01.2027 → 6)
+    monthsTogether: (date) => {
+      const s = startDate();
+      if (!s) return 0;
+      const d = date || new Date();
+      let m = (d.getFullYear() - s.y) * 12 + (d.getMonth() - s.m);
+      if (d.getDate() < s.d) m--;
+      return Math.max(0, m);
+    },
+    // Подпись для счётчика: «Вместе уже 159 дней ♥» → «Уже полгода вместе ♥» → месяцы → годы
+    togetherLabel: (date) => {
+      const m = U.monthsTogether(date);
+      if (m < 6) { const n = U.daysTogether(date); return 'Вместе уже ' + n + ' ' + U.plural(n, 'день', 'дня', 'дней') + ' ♥'; }
+      if (m === 6) return 'Уже полгода вместе ♥';
+      if (m < 12) return 'Вместе уже ' + m + ' ' + U.plural(m, 'месяц', 'месяца', 'месяцев') + ' ♥';
+      const y = Math.floor(m / 12);
+      return 'Вместе уже ' + (y === 1 ? 'год' : y + ' ' + U.plural(y, 'год', 'года', 'лет')) + ' ♥';
+    }
   };
+
+  // Дата начала отношений из config.js ('ГГГГ-ММ-ДД') → {y, m (0..11), d}
+  function startDate() {
+    const raw = ((window.GIFT_CONFIG || {}).relationshipStart || '').trim();
+    const mt = /^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(raw);
+    return mt ? { y: +mt[1], m: +mt[2] - 1, d: +mt[3] } : null;
+  }
 })();

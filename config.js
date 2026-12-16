@@ -31,5 +31,8 @@
  */
 window.GIFT_CONFIG = {
   giftUrl: 'https://faibishenko.github.io/strange-gift/gift/x7q2m9vk.html',
-  herName: 'Принцесса'
+  herName: 'Принцесса',
+  // relationshipStart — день, когда мы начали встречаться (ГГГГ-ММ-ДД).
+  // От него считается «Вместе уже N дней» на карте и в финале.
+  relationshipStart: '2026-07-25'
 };

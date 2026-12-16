@@ -4,6 +4,22 @@
   const G = window.G;
   const U = G.util;
 
+  // Маленький чёрный диванчик у финальной ёлки (наш диванчик из общаги)
+  G.gfx.defineSprite('sofa_mini', { palette: { x: '#07060c', b: '#1d1a26', m: '#2c2838', h: '#4e4862', w: '#8a84a6', p: '#ff6b9d', P: '#ffb3cf', y: '#c9a25a' }, frames: [[
+    '...xxxxxxxxxxxx...',
+    '..xmwhhhhxhhhhmx..',
+    '..xmhmmmmxmmmmbx..',
+    '.xxxbmmmmxmPPmbxx.',
+    'xwhxbmmmmxmppmxhwx',
+    'xhmxxxxxxxxxxxxmbx',
+    'xmbxwhhhhxhhhhxbbx',
+    'xmbxmmmmmmmmmmxbbx',
+    'xbbxxxxxxxxxxxxbbx',
+    'xbbbbbbbbbbbbbbbbx',
+    '.xxxxxxxxxxxxxxxx.',
+    '..xy..........yx..'
+  ]] });
+
   G.registerScene('map', function () {
     let nodes = [];        // {x, y, i, high, shake, pop}
     let path = [];         // точки кривой тропинки
@@ -13,6 +29,7 @@
     const snow = G.fx.snowLayer({ count: 60, wind: 4 });
     const fx = G.fx.create();
     let t = 0;
+    const together = U.togetherLabel();   // «Вместе уже 159 дней ♥»
 
     // Маркер принцессы
     const hero = { node: 0, x: 0, y: 0, walking: false, from: 0, to: 0, k: 0, frame: 0, flip: false, stepAcc: 0 };
@@ -175,7 +192,8 @@
         const W = G.W, H = G.H;
         G.gfx.sky(ctx, ['#070514', '#170f33', '#2c1d5e'], W, H, 12);
         G.gfx.drawStars(ctx, stars, t);
-        G.gfx.moon(ctx, W * 0.72, 44, 8);
+        // луна правее таблички «Вместе уже…», чтобы не перекрывались
+        G.gfx.moon(ctx, Math.round(Math.max(W * 0.72, W / 2 + G.font.measure(together) / 2 + 24)), 44, 8);
         // горы
         G.gfx.hills(ctx, 60, 12, 0.025, 0.7, '#2a1f58', W, H);
         G.gfx.hills(ctx, 66, 6, 0.06, 2.1, '#e8e4f7', W, H); // снежные шапки
@@ -255,6 +273,20 @@
       ctx.fillStyle = '#e63950'; ctx.fillRect(px + 1, py + 1, fw, 3);
       ctx.fillStyle = '#ff9ec4'; ctx.fillRect(px + 1, py + 1, fw, 1);
       for (let i = 1; i < total; i++) { ctx.fillStyle = '#2a1d5e'; ctx.fillRect(px + Math.round(pw * i / total), py + 1, 1, 3); }
+      drawTogether(ctx, W / 2, 31);
+    }
+
+    // Табличка «Вместе уже N дней ♥», подвешенная под панелью прогресса на двух ниточках
+    function drawTogether(ctx, cx, top) {
+      const txt = together;
+      const w = Math.round(G.font.measure(txt) + 14);
+      const x = Math.round(cx - w / 2), y = top + 4, h = 14;
+      ctx.fillStyle = '#8a6fb0';
+      ctx.fillRect(x + 8, top, 1, 4); ctx.fillRect(x + w - 9, top, 1, 4);
+      G.gfx.glow(ctx, cx, y + h / 2, w / 2, '#ff6b9d', 0.12 + 0.04 * Math.sin(t * 2));
+      G.gfx.panel(ctx, x, y, w, h, { outer: '#2a0f2a', border: '#ff9ec4', fill: '#5a1f45', hi: '#8a3a68', lo: '#43173a', shadow: 'rgba(0,0,0,0.3)' });
+      // сердечко-«гвоздик» пульсирует
+      G.font.draw(ctx, txt, cx, y + 4, { align: 'center', color: '#ffe6f0', heartColor: Math.sin(t * 4) > -0.2 ? '#ff6b9d' : '#ffb3cf' });
     }
 
     function drawNode(ctx, nd) {
@@ -272,10 +304,12 @@
       else if (dn) G.gfx.glow(ctx, x, y, 16, '#ffd56b', 0.25);
 
       if (isFinal) {
-        // ёлка и подарок
+        // ёлка, рядом наш маленький чёрный диванчик и подарок
         const a = un ? 1 : 0.55;
-        G.gfx.draw(ctx, 'tree', x, y + 8, { anchor: 'bottom', frame: un ? Math.floor(t * 3) % 3 : 0, alpha: a, scale: s });
-        G.gfx.draw(ctx, 'gift', x + 9, y + 9, { anchor: 'bottom', scale: 0.6 * s, alpha: a });
+        if (un) G.gfx.glow(ctx, x + 14, y + 4, 12, '#ffb347', 0.35);
+        G.gfx.draw(ctx, 'sofa_mini', x + 15, y + 9, { anchor: 'bottom', scale: s, alpha: a });
+        G.gfx.draw(ctx, 'tree', x - 2, y + 8, { anchor: 'bottom', frame: un ? Math.floor(t * 3) % 3 : 0, alpha: a, scale: s });
+        G.gfx.draw(ctx, 'gift', x - 11, y + 9, { anchor: 'bottom', scale: 0.55 * s, alpha: a });
         if (!un) G.gfx.draw(ctx, 'lock', x, y - 2, { anchor: 'center' });
         if (un && !dn) {
           G.gfx.draw(ctx, 'arrow_down', x, y - 34 + Math.sin(t * 5) * 2, { anchor: 'center' });
