@@ -134,6 +134,7 @@
     const rockets = [];
     let qrCanvas = null, qrError = null, giftUrl = '';
     let drawingImg = null;
+    let photoImg = null;     // наше фото в пиксель-арте (img/us.png)
 
     const pr = { x: -20 }, hm = { x: 0 };
 
@@ -254,6 +255,9 @@
           img.onload = () => { drawingImg = img; };
           img.src = G.save.data.drawing;
         }
+        const ph = new Image();
+        ph.onload = () => { photoImg = ph; };
+        ph.src = 'img/us.png';
         pr.x = -20;
         hm.x = G.W + 20;
         layout();
@@ -390,7 +394,10 @@
       G.gfx.garland(ctx, x0 - 10, cx, 1, 9, t, { step: 12 });
       G.gfx.garland(ctx, cx, x1 + 10, 1, 9, t, { step: 12, phase: 3 });
       // рисунок в рамке (после печати текста)
-      if (phase === 'card') drawFrame(ctx, cx);
+      if (phase === 'card') {
+        drawFrame(ctx, cx);
+        drawPolaroid(ctx, Math.max(cx + 62, Math.min(cx + 68, cardRect().x0 - 31 + cam)), 50, 1, U.clamp(cardK * 1.5 - 0.3, 0, 1));
+      }
       drawFloor(ctx, x0, x1);
       drawLamp(ctx, cx - 86);
       // ёлочка с подарком справа от диванчика
@@ -665,6 +672,12 @@
     // большое сердце над ними
     function drawHeart(ctx, cx) {
       if (phase === 'walk' || phase === 'reveal' || phase === 'sit') return;
+      // пока печатается текст, над нами висит наше фото
+      if (phase === 'text' && photoImg) {
+        const k = U.clamp(phaseT / 0.45, 0, 1);
+        drawPolaroid(ctx, cx + 1, 92 - Math.round(Math.sin(t * 2) * 1.5), U.easeOutBack(k), 1);
+        return;
+      }
       const k = phase === 'meet' ? U.clamp(phaseT / 0.6, 0, 1) : 1;
       const pulse = 1 + Math.sin(t * 5) * 0.06;
       const big = phase === 'card' ? U.lerp(1.5, 1.1, U.clamp(cardK * 1.5, 0, 1)) : 1.5;
@@ -682,6 +695,25 @@
       ctx.fillStyle = '#4a2340'; ctx.fillRect(Math.round(x) - 2, by + 15, 5, 3);
       ctx.fillStyle = '#ffffff'; ctx.fillRect(Math.round(x) - 1, by + 14, 3, 2);
       G.font.draw(ctx, txt, bx + w / 2, by + 4, { align: 'center', color: '#3a1f4a', heartColor: '#e63950' });
+    }
+
+    // Полароид с нашим фото: белая рамка, скотч сверху, подпись снизу
+    function drawPolaroid(ctx, x, y, sc, a) {
+      if (!photoImg || sc <= 0 || a <= 0) return;
+      ctx.save();
+      ctx.globalAlpha = a;
+      ctx.translate(Math.round(x), Math.round(y));
+      if (sc !== 1) ctx.scale(sc, sc);
+      G.gfx.glow(ctx, 0, 0, 40, '#ffd56b', 0.16);
+      ctx.fillStyle = 'rgba(10,5,20,0.45)'; ctx.fillRect(-24, -28, 52, 60);
+      ctx.fillStyle = '#4a2340'; ctx.fillRect(-27, -31, 54, 62);
+      ctx.fillStyle = '#fffaf2'; ctx.fillRect(-26, -30, 52, 60);
+      ctx.fillStyle = '#efe4dc'; ctx.fillRect(-26, 29, 52, 1);
+      ctx.drawImage(photoImg, -22, -26, 44, 44);
+      ctx.fillStyle = 'rgba(255,230,200,0.75)'; ctx.fillRect(-9, -34, 18, 7);
+      ctx.fillStyle = 'rgba(255,255,255,0.5)'; ctx.fillRect(-9, -34, 18, 1);
+      G.font.draw(ctx, 'Мы ♥', 0, 20, { align: 'center', color: '#a8305c', heartColor: '#e63950' });
+      ctx.restore();
     }
 
     function drawVignette(ctx) {

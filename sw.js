@@ -3,7 +3,7 @@
  * При любом изменении файлов игры увеличь CACHE_VERSION — тогда телефон
  * скачает новую версию. Папка gift/ НЕ кэшируется (всегда из сети).
  */
-const CACHE_VERSION = 'v5';
+const CACHE_VERSION = 'v6';
 const CACHE_NAME = 'strange-gift-' + CACHE_VERSION;
 
 const ASSETS = [
@@ -14,6 +14,7 @@ const ASSETS = [
   './css/style.css',
   './icons/icon-192.png',
   './icons/icon-512.png',
+  './img/us.png',
   './js/core/util.js',
   './js/core/gfx.js',
   './js/core/font.js',
