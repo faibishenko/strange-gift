@@ -835,7 +835,7 @@
       if (near || (HIM_X - S.dist) < 160) fr = F.wave[Math.floor(t * 4) % 2];
       if (S.fin && S.fin.stage >= 2) fr = F.wave[Math.floor(t * 5) % 2];
       G.gfx.glow(ctx, hx, DECK - 14, 20, '#ff9ec4', 0.18);
-      G.gfx.draw(ctx, 'him', hx, DECK, { anchor: 'bottom', frame: fr });
+      G.gfx.draw(ctx, 'santa', hx, DECK, { anchor: 'bottom', frame: fr });
     }
 
     function drawHearts(ctx) {

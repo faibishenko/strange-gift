@@ -15,7 +15,7 @@
 
   // ================= ПРИНЦЕССА (18×24) =================
   // Чиби: голова ~половина роста. Платиновые волосы (темнее у корней), косая чёлка,
-  // тонкие тёмные очки, щёчки, диадема; розовый шарф, графитовая худи с рукавами,
+  // без очков, щёчки, диадема; розовый шарф, графитовая худи с рукавами,
   // чёрные штаны, светлые ботиночки. Кадр собирается из головы, торса и ног.
   const P_PAL = {
     x: '#1a1226', H: '#f2f0f7', h: '#d3cde0', d: '#a8a1bb', r: '#b9b2cb',
@@ -36,10 +36,10 @@
     hr('rh', 'HHHHHHHHHh', 'hd'), // 4
     hr('hH', 'HHHHHHHdkk', 'Hd'), // 5  косая чёлка (лоб открыт справа)
     hr('hH', 'HHHdkkkkkk', 'Hd'), // 6
-    hr('hH', 'dggkkkkggk', 'hd'), // 7  очки: верх оправы (скруглённой)
-    hr('hH', 'gwegGGgweg', 'hd'), // 8  глаза + перемычка
-    hr('hH', 'geegkkgeeg', 'hd'), // 9
-    hr('hH', 'kggkkkkggk', 'hd'), // 10 низ оправы
+    hr('hH', 'dkkkkkkkkk', 'hd'), // 7
+    hr('hH', 'kwekkkkwek', 'hd'), // 8  глаза (без очков)
+    hr('hH', 'geekkkkeeg', 'hd'), // 9  реснички по краям
+    hr('hH', 'kkkkkkkkkk', 'hd'), // 10
     hr('hH', 'cckkmmkkcc', 'hd'), // 11 щёчки, улыбка
     hr('hH', 'hskkkkkksh', 'hd')  // 12 подбородок
   ];
@@ -65,9 +65,9 @@
   function pFrame(head, torso, legs, drop) {
     return drop ? [P_BLANK].concat(head, torso, legs) : head.concat(torso, legs);
   }
-  const pHeadBlink = rowsWith(P_HEAD, { 8: hr('hH', 'gkkgGGgkkg', 'hd'), 9: hr('hH', 'geegkkgeeg', 'hd') });
+  const pHeadBlink = rowsWith(P_HEAD, { 8: hr('hH', 'kkkkkkkkkk', 'hd'), 9: hr('hH', 'gggkkkkggg', 'hd') });
   // радость: глаза-дуги, ротик шире
-  const pHeadHappy = rowsWith(P_HEAD, { 8: hr('hH', 'geegGGgeeg', 'hd'), 9: hr('hH', 'gkkgkkgkkg', 'hd'),
+  const pHeadHappy = rowsWith(P_HEAD, { 8: hr('hH', 'keekkkkeek', 'hd'), 9: hr('hH', 'ekkekkekke', 'hd'),
     11: hr('hH', 'cckmmmmkcc', 'hd'), 12: hr('hH', 'hskkmmkksh', 'hd') });
   // руки вверх: рукава по диагонали от плеч, ладошки возле щёк
   const ARM_UP = [[1, 9, 'x'], [2, 9, 'x'],
@@ -169,6 +169,68 @@
   }
   D('him', { palette: H_PAL, frames: [H_BASE, hBlink, hWave(true), hWave(false)] });
   G.gfx.HIM_FRAMES = { idle: [0, 1], wave: [2, 3] };
+
+  // ================= ДЕД МОРОЗ (20×26) — это «он» в костюме =================
+  // Красная шуба с белой опушкой, круглая шапка, длинная белая борода, золотой пояс.
+  // Кадры как у «него»: idle [0, 1], wave [2, 3] — можно подставлять вместо 'him'.
+  const DM_PAL = {
+    x: '#1a1226', R: '#d8283c', r: '#a01a34', F: '#ffffff', f: '#d8dcef',
+    k: '#ffdcc6', c: '#f6a5ad', s: '#ecb89c', e: '#2a1a10',
+    B: '#f6f6fc', b: '#c9cce0', y: '#ffd56b', Y: '#e0a83a', u: '#3a2030'
+  };
+  const DM_ROWS = [
+    '.......xxxxxx.......', // 0  шапка
+    '.....xxRRRRRRxx.....', // 1
+    '....xRRRRRRRRRRx....', // 2
+    '...xRRRRRyyRRRRrx...', // 3  снежинка-брошь
+    '..xFFFFFFFFFFFFFFx..', // 4  меховая опушка
+    '..xfFFFFFFFFFFFFfx..', // 5
+    '...xkBBkkkkkkBBkx...', // 6  белые брови
+    '...xkkekkkkkkekkx...', // 7  глаза
+    '...xckkkkcckkkkcx...', // 8  румянец и нос
+    '..xbBBBBBbbBBBBBbx..', // 9  усы
+    '..xBBBBBBBBBBBBBBx..', // 10 борода
+    '.xRxBBBBBBBBBBBBxRx.', // 11
+    '.xRRxBBBBBBBBBBxRRx.', // 12
+    '.xRRRxbBBBBBBbxRRRx.', // 13
+    '.xRRRRxbBBBBbxRRRRx.', // 14
+    '.xRRRRRxbbbbxRRRRRx.', // 15
+    '.xRRRRRRRFFRRRRRRrx.', // 16
+    '.xFFRRRRRFFRRRRRFFx.', // 17 опушка рукавов
+    '.xrrxRRRRFFRRRRxrrx.', // 18 варежки
+    '...xYYYYYyyYYYYYx...', // 19 пояс
+    '...xRRRRRFFRRRRRx...', // 20
+    '...xRRRRRFFRRRRRx...', // 21
+    '..xRRRRRRFFRRRRRRx..', // 22
+    '..xFFFFFFFFFFFFFFx..', // 23 опушка подола
+    '....xuuux..xuuux....', // 24 валенки
+    '...xuuuux..xuuuux...'  // 25
+  ];
+  const dmBlink = edit(DM_ROWS, [[6, 7, 's'], [13, 7, 's']]);
+  // поднятая правая рука (справа на картинке), варежка машет
+  function dmWave(up) {
+    const e = [[16, 17, 'R'], [17, 17, 'x'], [15, 18, 'R'], [16, 18, 'R'], [17, 18, 'x'], [18, 18, '.'],
+      [17, 16, 'x'], [18, 16, '.'], [18, 17, '.'], [18, 15, '.'], [18, 14, '.'], [18, 13, '.'], [18, 12, '.'],
+      [17, 15, 'x'], [17, 14, 'x'], [17, 13, 'x'], [17, 12, 'x'], [17, 11, 'x'],
+      [18, 11, 'x'], [18, 10, 'R'], [19, 10, 'x'], [18, 9, 'R'], [19, 9, 'x'], [17, 8, 'x'], [18, 8, 'R'], [19, 8, 'x'],
+      [17, 7, 'x'], [18, 7, 'F'], [19, 7, 'x']];
+    if (up) e.push([17, 6, 'x'], [18, 6, 'r'], [19, 6, 'x'], [18, 5, 'r'], [19, 5, 'x'], [18, 4, 'x']);
+    else e.push([17, 6, 'x'], [18, 6, 'r'], [19, 6, 'r'], [19, 5, 'x'], [18, 5, 'x']);
+    return edit(DM_ROWS, e);
+  }
+  D('santa', { palette: DM_PAL, frames: [DM_ROWS, dmBlink, dmWave(true), dmWave(false)] });
+  // кусочки костюма, которые слетают в финале
+  D('dm_hat', { palette: DM_PAL, frames: [DM_ROWS.slice(0, 6).map((s) => s.slice(2, 18))] });
+  D('dm_beard', { palette: DM_PAL, frames: [[
+    'xbBBBBBbbBBBBBbx',
+    'xBBBBBBBBBBBBBBx',
+    '.xBBBBBBBBBBBBx.',
+    '..xBBBBBBBBBBx..',
+    '...xbBBBBBBbx...',
+    '....xbBBBBbx....',
+    '.....xbbbbx.....',
+    '......xxxx......'
+  ]] });
 
   // ================= СЕРДЕЧКИ =================
   const HEART_PAL = { x: '#5a0f2e', r: '#ff4f7b', R: '#c42550', w: '#ffffff', p: '#ffb3cf' };

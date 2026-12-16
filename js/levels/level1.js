@@ -691,7 +691,7 @@
       if (state === 'meet' && meet && meet.phase !== 'walk') fr = (G.time % 2 < 1.6) ? HF.idle[0] : HF.idle[1];
       const bob = state === 'meet' && meet && meet.phase !== 'walk' ? Math.abs(Math.sin(meet.t * 5)) * -1.5 : 0;
       ctx.fillStyle = 'rgba(40,30,90,0.35)'; ctx.fillRect(HIM_X - 6, GY - 1, 13, 2);
-      G.gfx.draw(ctx, 'him', HIM_X, GY + bob, { anchor: 'bottom', frame: fr, flip: true });
+      G.gfx.draw(ctx, 'santa', HIM_X, GY + bob, { anchor: 'bottom', frame: fr, flip: true });
       // облачко с количеством сердечек
       if (near && state === 'play' && collected() < HEARTS.length) {
         const bx = HIM_X - 3, by = GY - 46 + Math.sin(G.time * 3) * 1.5;

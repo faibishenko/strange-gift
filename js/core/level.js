@@ -235,7 +235,7 @@
     G.gfx.panel(ctx, px, py, 42, 62, { outer: '#4a2340', border: '#e8a0b8', fill: '#2c1f5c', hi: '#3c2c78', lo: null, shadow: null });
     G.gfx.glow(ctx, px + 21, py + 30, 22, '#ff9ec4', 0.25);
     const waveF = Math.floor(G.time * 3) % 2;
-    G.gfx.draw(ctx, 'him', px + 21, py + 59, { anchor: 'bottom', scale: 2, frame: (G.time % 4 < 1.6) ? 2 + waveF : (G.time % 4 < 3.85 ? 0 : 1), sx: 1 });
+    G.gfx.draw(ctx, 'santa', px + 21, py + 59, { anchor: 'bottom', scale: 2, frame: (G.time % 4 < 1.6) ? 2 + waveF : (G.time % 4 < 3.85 ? 0 : 1), sx: 1 });
 
     // облачко реплики
     const bx = px + 50, by = py, bw = r.x + r.w - 10 - bx, bh = 62;

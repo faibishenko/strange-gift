@@ -25,10 +25,10 @@
     hr('rh', 'HHHHHHHHHh', 'hd'),
     hr('hH', 'HHHHHHHdkk', 'Hd'),
     hr('hH', 'HHHdkkkkkk', 'Hd'),
-    hr('hH', 'dggkkkkggk', 'hd'),
-    hr('hH', 'gwegGGgweg', 'hd'),
-    hr('hH', 'geegkkgeeg', 'hd'),
-    hr('hH', 'kggkkkkggk', 'hd'),
+    hr('hH', 'dkkkkkkkkk', 'hd'),
+    hr('hH', 'kwekkkkwek', 'hd'),
+    hr('hH', 'geekkkkeeg', 'hd'),
+    hr('hH', 'kkkkkkkkkk', 'hd'),
     hr('hH', 'cckkmmkkcc', 'hd'),
     hr('hH', 'hskkkkkksh', 'hd')
   ];
@@ -49,8 +49,8 @@
     '..xTTTTx..xTTTTx..'
   ];
   function rowsWith(rows, map) { return rows.map((s, i) => (map[i] != null ? map[i] : s)); }
-  const pHeadBlink = rowsWith(P_HEAD, { 8: hr('hH', 'gkkgGGgkkg', 'hd') });
-  const pHeadHappy = rowsWith(P_HEAD, { 8: hr('hH', 'geegGGgeeg', 'hd'), 9: hr('hH', 'gkkgkkgkkg', 'hd'),
+  const pHeadBlink = rowsWith(P_HEAD, { 8: hr('hH', 'kkkkkkkkkk', 'hd'), 9: hr('hH', 'gggkkkkggg', 'hd') });
+  const pHeadHappy = rowsWith(P_HEAD, { 8: hr('hH', 'keekkkkeek', 'hd'), 9: hr('hH', 'ekkekkekke', 'hd'),
     11: hr('hH', 'cckmmmmkcc', 'hd'), 12: hr('hH', 'hskkmmkksh', 'hd') });
   G.gfx.defineSprite('princess_sit', { palette: P_PAL, frames: [
     P_HEAD.concat(P_TORSO, P_SIT_LEGS), pHeadBlink.concat(P_TORSO, P_SIT_LEGS), pHeadHappy.concat(P_TORSO, P_SIT_LEGS)
@@ -118,7 +118,9 @@
     ];
 
     let t = 0;
-    let phase = 'walk';      // walk → sit → meet → text → card
+    let phase = 'walk';      // walk → reveal (Дед Мороз снимает костюм) → sit → meet → text → card
+    let pieces = [];         // слетевшие шапка и борода
+    let poofed = false, revealHearts = false;
     let phaseT = 0;
     let line = 0, typed = 0, typeAcc = 0, holdT = 0;
     let cardK = 0;           // 0..1 выезд карточки
@@ -223,6 +225,19 @@
       rockets.push({ x: U.rand(w.x + 10, w.x + w.w - 10), y: w.y + w.h + 4, vy: U.rand(-84, -66), trail: [] });
     }
 
+    function startReveal() { phase = 'reveal'; phaseT = 0; pr.x = seatPr(); hm.x = seatHm(); }
+    // Пуф! Костюм слетает — а под ним он
+    function poof() {
+      poofed = true;
+      G.audio.sfx('whoosh'); G.audio.sfx('pop');
+      G.fx.flash('#ffffff', 0.35);
+      fx.burst(hm.x, WALK_Y - 28, { kind: 'snow', count: 40, radial: true, speed: 1.6 });
+      fx.burst(hm.x, WALK_Y - 28, { kind: 'sparkle', count: 20, speed: 1.4 });
+      pieces = [
+        { spr: 'dm_hat', x: hm.x, y: WALK_Y - 46, vx: 70, vy: -170, rot: 0, vr: 7 },
+        { spr: 'dm_beard', x: hm.x, y: WALK_Y - 26, vx: -40, vy: -120, rot: 0, vr: -5 }
+      ];
+    }
     function startSit() { phase = 'sit'; phaseT = 0; pr.x = seatPr(); hm.x = seatHm(); G.audio.sfx('jump'); }
 
     const scene = {
@@ -258,7 +273,16 @@
           pr.x = U.approach(pr.x, seatPr(), dt * 40);
           hm.x = U.approach(hm.x, seatHm(), dt * 40);
           if (Math.floor(t * 7) !== Math.floor((t - dt) * 7) && Math.floor(t * 7) % 2 === 0) G.audio.sfx('step');
-          if (pr.x === seatPr() && hm.x === seatHm()) startSit();
+          if (pr.x === seatPr() && hm.x === seatHm()) startReveal();
+        } else if (phase === 'reveal') {
+          if (!poofed && phaseT >= 1.3) poof();
+          if (!revealHearts && phaseT >= 1.9) {
+            revealHearts = true;
+            G.audio.sfx('heart');
+            fx.burst(pr.x, WALK_Y - 40, { kind: 'hearts', count: 12, radial: true, speed: 1 });
+          }
+          for (const pc of pieces) { pc.vy += 260 * dt; pc.x += pc.vx * dt; pc.y += pc.vy * dt; pc.rot += pc.vr * dt; }
+          if (phaseT > 4.6) startSit();
         } else if (phase === 'sit') {
           if (phaseT > 0.55) {
             phase = 'meet'; phaseT = 0;
@@ -331,7 +355,9 @@
           const txt = LINES[line];
           if (typed < txt.length) typed = txt.length; else nextLine();
         } else if (phase === 'walk') {
-          startSit();               // ускорить: сразу садятся
+          startReveal();            // ускорить: сразу к раскрытию
+        } else if (phase === 'reveal') {
+          if (phaseT < 1.3) phaseT = 1.3; else if (phaseT > 2.4) startSit();
         } else if (phase === 'sit') {
           phaseT = Math.max(phaseT, 0.5);
         } else if (phase === 'meet') {
@@ -586,7 +612,31 @@
         ctx.fillRect(Math.round(pr.x) - 12, WALK_Y - 1, 24, 3); ctx.fillRect(Math.round(hm.x) - 12, WALK_Y - 1, 24, 3);
         G.gfx.draw(ctx, 'princess', pr.x, WALK_Y, { anchor: 'bottom', scale: 2, frame: wf });
         const hb = Math.floor(t * 7) % 2;
-        G.gfx.draw(ctx, 'him', hm.x, WALK_Y - hb, { anchor: 'bottom', scale: 2, frame: 0, flip: true });
+        G.gfx.draw(ctx, 'santa', hm.x, WALK_Y - hb, { anchor: 'bottom', scale: 2, frame: 0, flip: true });
+        return;
+      }
+      if (phase === 'reveal') {
+        ctx.fillStyle = 'rgba(10,5,20,0.4)';
+        ctx.fillRect(Math.round(pr.x) - 12, WALK_Y - 1, 24, 3); ctx.fillRect(Math.round(hm.x) - 12, WALK_Y - 1, 24, 3);
+        const pf = phaseT >= 1.9 ? 8 : (Math.sin(t * 1.7) > 0.95 ? 1 : 0);
+        G.gfx.draw(ctx, 'princess', pr.x, WALK_Y, { anchor: 'bottom', scale: 2, frame: pf });
+        const wf = 2 + Math.floor(t * 4) % 2;
+        if (!poofed) {
+          const shake = Math.round(Math.sin(t * 18)) * (phaseT > 0.9 ? 1 : 0);
+          G.gfx.draw(ctx, 'santa', hm.x + shake, WALK_Y, { anchor: 'bottom', scale: 2, frame: wf, flip: true });
+        } else {
+          const k = U.clamp((phaseT - 1.3) / 0.25, 0, 1);
+          G.gfx.draw(ctx, 'him', hm.x, WALK_Y, { anchor: 'bottom', scale: 2, frame: wf, flip: true, sx: 0.6 + 0.4 * U.easeOutBack(k) });
+          // облачко снега, рассеивается
+          if (k < 1) {
+            ctx.save(); ctx.globalAlpha = 1 - k;
+            G.gfx.glow(ctx, hm.x, WALK_Y - 28, 34, '#ffffff', 0.9);
+            ctx.restore();
+          }
+          for (const pc of pieces) G.gfx.draw(ctx, pc.spr, pc.x, pc.y, { anchor: 'center', scale: 2, rot: pc.rot, flip: true });
+        }
+        if (phaseT > 0.25 && phaseT < 1.2) drawBubble(ctx, hm.x, 'Хо-хо-хо!');
+        if (phaseT > 1.6) drawBubble(ctx, hm.x, 'Я твой Дед Мороз ♥');
         return;
       }
       if (phase === 'sit') {
@@ -614,7 +664,7 @@
 
     // большое сердце над ними
     function drawHeart(ctx, cx) {
-      if (phase === 'walk' || phase === 'sit') return;
+      if (phase === 'walk' || phase === 'reveal' || phase === 'sit') return;
       const k = phase === 'meet' ? U.clamp(phaseT / 0.6, 0, 1) : 1;
       const pulse = 1 + Math.sin(t * 5) * 0.06;
       const big = phase === 'card' ? U.lerp(1.5, 1.1, U.clamp(cardK * 1.5, 0, 1)) : 1.5;
@@ -622,6 +672,16 @@
       const hy = (phase === 'card' ? U.lerp(106, 110, cardK) : 106) - Math.sin(t * 2) * 2;
       G.gfx.glow(ctx, cx + 1, hy, 26, '#ff6b9d', 0.4 * k);
       G.gfx.draw(ctx, 'heart_big', cx + 1, hy, { anchor: 'center', scale: hs, frame: Math.floor(t * 2) % 2 });
+    }
+
+    // облачко реплики над головой
+    function drawBubble(ctx, x, txt) {
+      const w = G.font.measure(txt) + 14;
+      const bx = Math.round(U.clamp(x - w / 2, 6, G.W - w - 6)), by = WALK_Y - 76;
+      G.gfx.panel(ctx, bx, by, w, 15, { outer: '#4a2340', border: '#ffb3cf', fill: '#ffffff', hi: null, lo: '#f3e6ee', shadow: null });
+      ctx.fillStyle = '#4a2340'; ctx.fillRect(Math.round(x) - 2, by + 15, 5, 3);
+      ctx.fillStyle = '#ffffff'; ctx.fillRect(Math.round(x) - 1, by + 14, 3, 2);
+      G.font.draw(ctx, txt, bx + w / 2, by + 4, { align: 'center', color: '#3a1f4a', heartColor: '#e63950' });
     }
 
     function drawVignette(ctx) {
