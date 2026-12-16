@@ -210,6 +210,9 @@
       G.fx.burst(sx, sy, { kind: 'hearts', count: 10 });
       G.fx.burst(sx, sy, { kind: 'sparkle', count: 6 });
       G.fx.text(sx, sy - 10, '+1', { color: '#ffd56b' });
+      // мимолётные отсылки к нашей поездке
+      const ref = collected === 2 ? 'Наше море ♥' : collected === 4 ? 'Капчагай ♥' : null;
+      if (ref) G.fx.text(U.clamp(sx + 10, 40, G.W - 40), U.clamp(sy - 26, 48, 150), ref, { color: '#ffd1e3', outline: '#5a1030', life: 1.8, rise: 10 });
       flyers.push({ x0: sx, y0: sy, t: 0 });
       if (collected === lv.target) G.level.toast('Все сердечки собраны ♥', 2);
     }
@@ -426,22 +429,69 @@
       }
     }
 
-    function hillH(x) { return 3 + 2.2 * Math.sin(x * 0.021) + 1.6 * Math.sin(x * 0.057 + 1.3) + (Math.sin(x * 0.009) > 0.6 ? 3 : 0); }
+    // Горы вокруг Капчагая: острые пики (сумма «треугольных» волн) — дальний хребет
+    function tri(x, p) { const u = ((x / p) % 1 + 1) % 1; return 1 - Math.abs(u * 2 - 1); }
+    function ridgeH(x) {
+      return 7 + 24 * Math.pow(tri(x + 40, 270), 1.5) + 12 * Math.pow(tri(x + 10, 113), 1.3) + 4 * tri(x, 47);
+    }
+    // ближние предгорья — округлые холмы
+    function hillsH(x) { return 4 + 5 * Math.pow(tri(x + 70, 160), 1.3) + 3 * tri(x + 20, 63) + 1.5 * Math.sin(x * 0.11); }
+
+    function drawMountains(ctx) {
+      const offR = cam() * 0.035;
+      const offH = cam() * 0.07;
+      // дальний хребет: силуэт, снежные шапки, освещённые луной склоны
+      for (let x = 0; x < G.W; x++) {
+        const wx = x + offR;
+        const h = Math.round(ridgeH(wx));
+        const top = HZ - h;
+        const lit = ridgeH(wx + 2) < ridgeH(wx - 2); // склон к луне (вправо) светлее
+        ctx.fillStyle = lit ? '#261d5c' : '#1b1446';
+        ctx.fillRect(x, top, 1, h);
+        if (h > 17) {
+          // снежная шапка только у вершин, с рваным нижним краем
+          const jag = Math.sin(wx * 0.9) * 1.2 + Math.sin(wx * 0.31 + 1);
+          const cap = Math.max(1, Math.round((h - 17) * 0.7 + jag));
+          ctx.fillStyle = lit ? '#d6d0f2' : '#8a81c0';
+          ctx.fillRect(x, top, 1, cap);
+          ctx.fillStyle = lit ? '#9d95d2' : '#5c539c';
+          ctx.fillRect(x, top + cap, 1, 1);
+        }
+        ctx.fillStyle = lit ? '#efeaff' : '#b3abe0';
+        ctx.fillRect(x, top, 1, 1);
+      }
+      // ближние заснеженные холмы
+      for (let x = 0; x < G.W; x += 2) {
+        const h = Math.round(hillsH(x + offH));
+        ctx.fillStyle = '#17102f';
+        ctx.fillRect(x, HZ - h, 2, h + 1);
+        ctx.fillStyle = '#5d5394';
+        ctx.fillRect(x, HZ - h, 2, 1);
+        if (((Math.floor((x + offH) / 2) * 5) % 7) < 2) { ctx.fillStyle = '#3a3170'; ctx.fillRect(x, HZ - h + 1, 2, 1); }
+      }
+      // отражение хребта в воде водохранилища — тусклые штрихи
+      const pa = ctx.globalAlpha;
+      for (let k = 1; k < 9; k += 2) {
+        ctx.globalAlpha = pa * (0.16 - k * 0.014);
+        ctx.fillStyle = '#8f86c4';
+        for (let x = 0; x < G.W; x += 3) {
+          const h = ridgeH(x + offR);
+          if (h > 18 + k * 1.5) ctx.fillRect(x + Math.round(Math.sin(t * 1.5 + k + x * 0.2)), HZ + 1 + k, 2, 1);
+        }
+      }
+      ctx.globalAlpha = pa;
+    }
 
     function drawFarShore(ctx) {
+      drawMountains(ctx);
       const off = cam() * 0.07;
-      ctx.fillStyle = '#120b2c';
-      for (let x = 0; x < G.W; x += 2) {
-        const h = Math.max(1, Math.round(hillH(x + off)));
-        ctx.fillRect(x, HZ - h, 2, h + 1);
-      }
       // огоньки далёкого берега
       const P = 700;
       for (const L of farLights) {
         let x = ((L.x - off) % P + P) % P;
         if (x > G.W + 2) continue;
         x = Math.round(x);
-        const y = HZ - 1 - Math.round(L.h * Math.max(1, hillH(x + off) - 1));
+        const y = HZ - 1 - Math.round(L.h * Math.max(1, hillsH(x + off) - 2));
         const on = 0.55 + 0.45 * Math.sin(t * L.s + L.p);
         const pa = ctx.globalAlpha;
         ctx.globalAlpha = pa * on;
@@ -689,6 +739,34 @@
       ctx.fillRect(cx - 14 + Math.round(Math.sin(t * 3 + o.seed) * 1.5), BASE, 28, 1);
     }
 
+    // Деревянная табличка «Капчагай» на пирсе (снег сверху, тёплая подсветка от фонаря)
+    const SIGN = 'Капчагай';
+    function drawSign(ctx, cx) {
+      const tw = G.font.measure(SIGN);
+      const w = tw + 10, h = 13;
+      const x0 = Math.round(cx - w / 2), y0 = DECK - 27;
+      // столбики
+      for (const sx of [x0 + 4, x0 + w - 6]) {
+        ctx.fillStyle = '#24182e'; ctx.fillRect(sx, y0 + h - 1, 2, DECK - (y0 + h - 1));
+        ctx.fillStyle = '#7a5236'; ctx.fillRect(sx, y0 + h, 1, DECK - (y0 + h));
+      }
+      G.gfx.glow(ctx, cx, y0 + h / 2, Math.round(w * 0.6), '#ffd56b', 0.16 + Math.sin(t * 2) * 0.03);
+      // доска
+      ctx.fillStyle = '#2a1828'; ctx.fillRect(x0, y0, w, h);
+      ctx.fillStyle = '#8a5a36'; ctx.fillRect(x0 + 1, y0 + 1, w - 2, h - 2);
+      ctx.fillStyle = '#a8703f'; ctx.fillRect(x0 + 1, y0 + 1, w - 2, 1);
+      ctx.fillStyle = '#6b4226'; ctx.fillRect(x0 + 1, y0 + h - 2, w - 2, 1);
+      ctx.fillStyle = '#7a4e2e'; ctx.fillRect(x0 + 1, y0 + 6, w - 2, 1); // стык досок
+      // гвоздики
+      ctx.fillStyle = '#d8c8b0'; ctx.fillRect(x0 + 2, y0 + 2, 1, 1); ctx.fillRect(x0 + w - 3, y0 + 2, 1, 1);
+      // надпись
+      G.font.draw(ctx, SIGN, Math.round(cx), y0 + 3, { align: 'center', color: '#fff3e0', shadow: '#3d2410' });
+      // снежная шапка
+      ctx.fillStyle = '#f4f0ff'; ctx.fillRect(x0, y0 - 1, w, 2);
+      ctx.fillStyle = '#ffffff'; ctx.fillRect(x0 + 2, y0 - 2, w - 9, 1);
+      ctx.fillStyle = '#c8c3e6'; ctx.fillRect(x0 + 3, y0 + 1, 3, 1); ctx.fillRect(x0 + w - 8, y0 + 1, 2, 1);
+    }
+
     // --- Берег с пирсом, домиком и ёлкой ---
     function drawShore(ctx) {
       const c = cam();
@@ -730,10 +808,10 @@
         // ёлка у дома
         G.gfx.draw(ctx, 'tree', hx + 48, DECK - 5, { anchor: 'bottom', frame: Math.floor(t * 2) % 3 });
         // гирлянда от фонаря к дому
-        G.gfx.garland(ctx, hx - 44, dx + 4, DECK - 33, 8, t, { step: 11 });
+        G.gfx.garland(ctx, hx - 36, dx + 4, DECK - 33, 8, t, { step: 11 });
       }
       // пирс: сваи и настил
-      const p0 = hx - 80, p1 = hx + 30;
+      const p0 = hx - 106, p1 = hx + 30;
       for (let x = p0 + 4; x < p1; x += 16) {
         ctx.fillStyle = '#24182e'; ctx.fillRect(x, DECK + 3, 3, KILL_LOW - DECK);
         ctx.fillStyle = '#4a3040'; ctx.fillRect(x, DECK + 3, 1, KILL_LOW - DECK);
@@ -742,8 +820,9 @@
       ctx.fillStyle = '#7a5236'; ctx.fillRect(p0 + 1, DECK, p1 - p0 - 2, 2);
       for (let x = p0 + 6; x < p1; x += 7) { ctx.fillStyle = '#5a3a24'; ctx.fillRect(x, DECK, 1, 2); }
       ctx.fillStyle = '#f4f0ff'; ctx.fillRect(p0 + 1, DECK - 1, p1 - p0 - 2, 1); // снежок на досках
+      drawSign(ctx, hx - 74);
       // фонарь на пирсе
-      const lx = hx - 44;
+      const lx = hx - 36;
       ctx.fillStyle = '#2a1838'; ctx.fillRect(lx, DECK - 30, 2, 30);
       ctx.fillRect(lx - 2, DECK - 34, 6, 5);
       G.gfx.glow(ctx, lx + 1, DECK - 32, 14, '#ffd56b', 0.5);

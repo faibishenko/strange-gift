@@ -1,5 +1,5 @@
 // Уровень 3 «Сердцепад» — Принцесса с корзинкой ловит падающие сердечки на ночном катке.
-// Хорошее: сердечко +1, золотое +2, мандарин +1, гантелька — корзинка шире на 6 с.
+// Хорошее: сердечко +1, золотая монетка +2 («в копилку на Египет»), мандарин +1, гантелька — корзинка шире на 6 с.
 // Плохое: снежок/сосулька — корзинка «замерзает» на 0.6 с (сердечки не отнимаются).
 (function () {
   'use strict';
@@ -26,9 +26,34 @@
     palette: { x: '#5a1030', r: '#ff4f7e', R: '#c8284f', w: '#ffffff' },
     frames: [HEART_MASK, HEART_MASK2]
   });
-  G.gfx.defineSprite('l3_gold', {
-    palette: { x: '#5a3008', r: '#ffd56b', R: '#e09a20', w: '#fffbe0' },
-    frames: [HEART_MASK, HEART_MASK2]
+  // Золотая монетка «в копилку на Египет» 11×11: ободок, пирамидка-чекан в центре,
+  // кадры 0–3 — блик пробегает по диагонали, кадр 4 — без блика
+  const COIN = [
+    '...xxxxx...',
+    '.xxyyyyyxx.',
+    '.xyoooooOx.',
+    'xyooodoooOx',
+    'xyoodddooOx',
+    'xyodddddoOx',
+    'xyOOOOOOOOx',
+    'xyooooooOOx',
+    '.xoooooOOx.',
+    '.xxOOOOOxx.',
+    '...xxxxx...'
+  ];
+  function coinFrame(k) {
+    if (k > 3) return COIN;
+    const s = 3 + k * 3; // диагональ x+y = s (и соседняя потоньше)
+    return COIN.map((row, y) => row.split('').map((ch, x) => {
+      if (ch === '.' || ch === 'x') return ch;
+      if (x + y === s) return 'w';
+      if (x + y === s + 1) return 'W';
+      return ch;
+    }).join(''));
+  }
+  G.gfx.defineSprite('l3_coin', {
+    palette: { x: '#5a3008', y: '#fff1b0', o: '#ffd56b', O: '#e09a20', d: '#b8741a', w: '#ffffff', W: '#fff6d0' },
+    frames: [0, 1, 2, 3, 4].map(coinFrame)
   });
   G.gfx.defineSprite('l3_mandarin', {
     palette: { x: '#5a2a08', o: '#ffa030', O: '#e06a10', w: '#ffe0a0', g: '#7fe3c4', G: '#3fa37a' },
@@ -93,7 +118,7 @@
   // Типы предметов
   const KINDS = {
     heart: { sprite: 'l3_heart', good: true, pts: 1, glow: '#ff9ec4', sway: 6 },
-    gold: { sprite: 'l3_gold', good: true, pts: 2, glow: '#ffd56b', sway: 5 },
+    gold: { sprite: 'l3_coin', good: true, pts: 2, glow: '#ffd56b', sway: 5 },
     mandarin: { sprite: 'l3_mandarin', good: true, pts: 1, glow: '#ffb347', sway: 3 },
     dumbbell: { sprite: 'l3_dumbbell', good: true, pts: 0, glow: '#ff9ec4', sway: 4 },
     snowball: { sprite: 'l3_snowball', good: false, pts: 0, glow: '#8ad3ff', sway: 0 },
@@ -412,7 +437,11 @@
       G.audio.sfx('heart');
       G.fx.burst(bx, by, { kind: 'hearts', count: it.kind === 'gold' ? 12 : 7, colors: it.kind === 'gold' ? ['#ffd56b', '#ffe9a8', '#ffb347'] : undefined });
       if (it.kind === 'gold') G.fx.burst(bx, by, { kind: 'sparkle', count: 12 });
-      G.fx.text(U.clamp(bx, 14, G.W - 14), by - 12, '+' + K.pts, { color: it.kind === 'gold' ? '#ffd56b' : it.kind === 'mandarin' ? '#ffb347' : '#ff9ec4', scale: it.kind === 'gold' ? 2 : 1 });
+      if (it.kind === 'gold') {
+        G.fx.text(U.clamp(bx, 82, G.W - 82), by - 26, '+2 — в копилку на Египет!', { color: '#ffd56b', outline: '#5a3008', life: 1.9, rise: 16 });
+      } else {
+        G.fx.text(U.clamp(bx, 14, G.W - 14), by - 12, '+' + K.pts, { color: it.kind === 'mandarin' ? '#ffb347' : '#ff9ec4' });
+      }
       for (let i = 0; i < K.pts; i++) {
         flyers.push({ sx: bx, sy: by, t: -i * 0.12, dur: 0.65, gold: it.kind === 'gold', side: U.rand(-1, 1) });
       }
@@ -602,6 +631,18 @@
           const a = it.landT > 0 ? Math.max(0, 1 - it.landT / 0.7) : 1;
           G.gfx.glow(ctx, it.x, it.y, it.kind === 'gold' ? 14 : 11, K.glow, (it.kind === 'gold' ? 0.6 : 0.45) * a);
           const sq = it.landT > 0 ? 1 - Math.min(0.5, it.landT) : 1;
+          if (it.kind === 'gold') {
+            // монетка медленно вращается, по ней пробегает блик
+            const f = Math.floor(it.t * 9 + it.ph) % 11;
+            const spin = it.landT > 0 ? 1 : 0.3 + 0.7 * Math.abs(Math.cos(it.t * 2.2 + it.ph));
+            G.gfx.draw(ctx, K.sprite, it.x, it.y, { anchor: 'center', alpha: a, sx: spin, sy: sq, frame: f < 4 ? f : 4 });
+            if (it.landT <= 0 && (it.t * 1.3 + it.ph) % 1.6 < 0.18) { // искорка-звёздочка
+              ctx.fillStyle = '#ffffff';
+              const gx = Math.round(it.x + 4), gy = Math.round(it.y - 5);
+              ctx.fillRect(gx - 1, gy, 3, 1); ctx.fillRect(gx, gy - 1, 1, 3);
+            }
+            continue;
+          }
           G.gfx.draw(ctx, K.sprite, it.x, it.y, {
             anchor: 'center', rot: it.landT > 0 ? 0 : itemRot(it), alpha: a, sy: sq,
             frame: Math.floor(it.t * 3 + it.ph) % 2

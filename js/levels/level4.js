@@ -14,60 +14,86 @@
   const SHIELD = ['.........', '.........', '.........', 'kkkkkkkkk', 'kwwrgrrRk', 'kwrrgrrRk', 'kgggggggk',
     'krrrgrrRk', 'krrrgrrRk', 'krrrgrrRk', '.krrgrRk.', '.krrgRRk.', '..krgRk..', '...kRk...', '....k....', '.........'];
 
-  // Мандарин рисуем процедурно (круг с бликом) + листик
-  function tangerineRows() {
-    const rows = [];
-    for (let y = 0; y < 16; y++) {
-      let r = '';
-      for (let x = 0; x < 16; x++) {
-        const dx = (x - 7.5) / 7.2, dy = (y - 9.3) / 6.4;
-        const d = Math.sqrt(dx * dx + dy * dy);
-        let ch = '.';
-        if (d <= 1) {
-          if (d > 0.84) ch = 'k';
-          else if ((x === 5 && y === 6) || (x === 4 && (y === 7 || y === 8)) || (x === 6 && y === 5)) ch = 'w';
-          else if (dx * 0.6 + dy * 0.8 > 0.42) ch = 'O';
-          else if ((x * 7 + y * 3) % 11 === 0 && x > 6) ch = 'd';
-          else ch = 'o';
-        }
-        r += ch;
-      }
-      rows.push(r);
-    }
-    const set = (x, y, c) => { rows[y] = rows[y].slice(0, x) + c + rows[y].slice(x + 1); };
-    set(7, 1, 'b'); set(7, 2, 'b'); set(8, 3, 'b');
-    [[8, 0], [9, 0], [10, 0], [8, 1], [9, 1], [10, 1], [11, 1], [9, 2], [10, 2]].forEach(([x, y]) => set(x, y, 'l'));
-    [[11, 0], [12, 1], [11, 2]].forEach(([x, y]) => set(x, y, 'L'));
-    return rows;
-  }
-
+  // caption — крупная подпись при совпадении, sub — тёплая вторая строчка
   const PICS = [
-    { id: 'sword', caption: 'Наши катки', pal: { k: K, w: '#ffffff', s: '#dfe6f2', S: '#8f9bb8', g: '#f5b324', b: '#7a4a1c', r: '#e63950', R: '#a8203a' },
+    { id: 'sword', caption: 'Наши катки', sub: 'Вместе мы непобедимы', pal: { k: K, w: '#ffffff', s: '#dfe6f2', S: '#8f9bb8', g: '#f5b324', b: '#7a4a1c', r: '#e63950', R: '#a8203a' },
       rows: SWORD.map((s, i) => s + SHIELD[i]) },
-    { id: 'gym', caption: 'Качалка вместе', pal: { k: K, w: '#ff9ec4', D: '#d9477e', s: '#e6ebf3', S: '#9aa3b8' },
+    { id: 'gym', caption: 'Качалка вместе', sub: 'Становимся сильнее вдвоём', pal: { k: K, w: '#ff9ec4', D: '#d9477e', s: '#e6ebf3', S: '#9aa3b8' },
       rows: ['................', '................', '................', '..kkkk....kkkk..', '..kwDk....kwDk..', '..kwDk....kwDk..',
         'kkkwDkkkkkkwDkkk', 'kskwDksssskwDksk', 'kSkwDkSSSSkwDkSk', 'kkkwDkkkkkkwDkkk', '..kwDk....kwDk..', '..kwDk....kwDk..',
         '..kkkk....kkkk..', '................', '................', '................'] },
-    { id: 'sea', caption: 'Наше море', pal: { k: '#1f3b6b', b: '#9fdcff', c: '#ffffff', y: '#ffd56b', Y: '#fff3c0', D: '#2f6fbf', w: '#4a8fd6', o: '#ffb347' },
-      rows: ['.kkkkkkkkkkkkkk.', 'kbbbbbbbbbbbbbbk', 'kbbbccbbbbbbbbbk', 'kbcccckbkbbbbbbk', 'kbbbbbbkbbbbbbbk', 'kbbbbbbbbyyybbbk', 'kbbbbbbbyYyyybbk', 'kbbbbbbyYyyyyybk', 'kbbbbbbyyyyyyybk', 'kDDDDDDDDDDDDDDk', 'kwwwwwwooooooowk', 'kwcwwwwwwooowwwk', 'kwwwwwwwwwowwcwk', 'kwwwcwwwwwwwwwwk', 'kwwwwwwwcwwwwwwk', '.kkkkkkkkkkkkkk.'] },
-    { id: 'home', caption: 'Ты у меня в гостях', pal: { k: K, w: '#ffffff', r: '#e63950', c: '#b0553a', f: '#e8a66a', y: '#ffd56b', Y: '#fff3c0', d: '#7a4a1c', g: '#ffd56b' },
+    // Капчагай: заснеженные горы, солнце, вода водохранилища с солнечной дорожкой
+    { id: 'sea', caption: 'Капчагай', sub: 'Наше море и наши горы', pal: { k: '#1f3b6b', b: '#9fdcff', B: '#c8ecff', c: '#ffffff', y: '#ffd56b', Y: '#fff3c0',
+      m: '#a99ee6', M: '#7468bc', h: '#34507f', w: '#4a8fd6', l: '#bfe6ff', o: '#ffd56b' },
+      rows: [
+        '.kkkkkkkkkkkkkk.',
+        'kbbbbbbbbbbbbbbk',
+        'kbbyybbbbbbbbbbk',
+        'kbyYYybbbbcbbbbk',
+        'kbyYyybbbcccbbbk',
+        'kbbyybbbcccccbbk',
+        'kbbbcbbmmccMcMbk',
+        'kBBcccmcmmmMMMMk',
+        'kBmccMmmMmmMMMMk',
+        'kmmmmmmmMMmMMMMk',
+        'khhchhhcchhchhhk',
+        'kwoooowwwwwlwwwk',
+        'kwwoowwwllwwwwwk',
+        'kwwwowwwwwwwllwk',
+        'kwwwwwlwwwwwwwwk',
+        '.kkkkkkkkkkkkkk.'] },
+    // Наш чёрный диванчик с подушкой-сердечком
+    { id: 'sofa', caption: 'Наш диванчик', sub: 'Там был наш первый поцелуй ♥', pal: { k: '#0c0814', a: '#2a2438', A: '#1a1524', h: '#4a4262', H: '#8a82a8',
+      r: '#ff4f7e', R: '#c8284f', w: '#ffffff', p: '#ffb3cf', l: '#7a4a1c' },
+      rows: [
+        '................',
+        '................',
+        '................',
+        '...kkkkkkkkkk...',
+        '..kHHhhhhhhhhk..',
+        '..kharparraaak..',
+        '..khrwrrrrRAak..',
+        '.kkharrrrRaaakk.',
+        'kHakkkrrRkkkkHak',
+        'khaHhhhRAhhhhhak',
+        'khaaaaaaAaaaahak',
+        'khaAAAAAAAAAAhak',
+        'kkkkkkkkkkkkkkkk',
+        '..l..........l..',
+        '................',
+        '................'] },
+    { id: 'home', caption: 'Ты у меня в гостях', sub: 'Самые уютные вечера', pal: { k: K, w: '#ffffff', r: '#e63950', c: '#b0553a', f: '#e8a66a', y: '#ffd56b', Y: '#fff3c0', d: '#7a4a1c', g: '#ffd56b' },
       rows: ['................', '................', '.......kk..kkk..', '......kwwk.kck..', '.....kwwwwkkck..', '....kwwrrwwkck..',
         '...kwrrrrrrwk...', '..kwrrrrrrrrwk..', '.kwrrrrrrrrrrwk.', 'kkkkkkkkkkkkkkkk', '.kfkkkkfffffffk.', '.kfkyykfkkkkffk.',
         '.kfkyYkfkddkffk.', '.kfkkkkfkdgkffk.', '.kffffffkddkffk.', '.kkkkkkkkkkkkkk.'] },
-    { id: 'crown', caption: 'Моя Принцесса', pal: { k: '#6b3a10', g: '#ffd56b', G: '#e09a2a', p: '#ff9ec4', r: '#e63950', R: '#a8203a' },
+    { id: 'crown', caption: 'Моя Принцесса', sub: 'Самая красивая на свете', pal: { k: '#6b3a10', g: '#ffd56b', G: '#e09a2a', p: '#ff9ec4', r: '#e63950', R: '#a8203a' },
       rows: ['................', '................', '................', '.pp....pp....pp.', '.kk....kk....kk.', '.kgk..kggk..kgk.',
         '.kgk..kggk..kgk.', '.kggkkggggkkggk.', '.kggggggggggggk.', '.kgggpgrrgpgggk.', '.kgggggrRgggggk.', '.kGGGGGGGGGGGGk.',
         '.kkkkkkkkkkkkkk.', '................', '................', '................'] },
-    { id: 'mandarin', caption: 'Мандарины!', pal: { k: '#7a3410', o: '#ff9a2e', O: '#e0701a', d: '#ffb85c', w: '#fff1c8', b: '#6b4020', l: '#4fbf6a', L: '#2e8a4a' },
-      rows: tangerineRows() },
-    { id: 'tree', caption: 'Новый год вместе', pal: { k: '#123a2c', g: '#3fa37a', G: '#1f5e4a', y: '#ffd56b', Y: '#fff3c0', r: '#e63950', b: '#8ad3ff', p: '#ff9ec4', t: '#7a4a1c' },
+    // Египет: пирамиды (у большой — золотая верхушка), солнце, песок
+    { id: 'egypt', caption: 'Копим на Египет', sub: 'Скоро — к пирамидам!', pal: { k: '#6b3a10', b: '#8fd3ff', y: '#ffd56b', Y: '#fff3c0', g: '#ffe066',
+      p: '#ffdc8f', P: '#c98a36', q: '#f0c878', Q: '#a86e26', s: '#f5c66b', S: '#dca04a' },
+      rows: [
+        '.kkkkkkkkkkkkkk.',
+        'kbbbbbbbbbbbbbbk',
+        'kbbbbbbbbbbyybbk',
+        'kbbbbbbbbbyYYybk',
+        'kbbbbgbbbbyYyybk',
+        'kbbbqpQbbbbyybbk',
+        'kbbqppPQbbbbbbbk',
+        'kbqpppPPQbbgbbbk',
+        'kqppppPPPQqpQbbk',
+        'kpppppPPPqppPQbk',
+        'kpppppPPqpppPPQk',
+        'kpppppPqppppPPPk',
+        'kSSSSSSSSSSSSSSk',
+        'ksssSSSssssssssk',
+        'ksssssssssSSSssk',
+        '.kkkkkkkkkkkkkk.'] },
+    { id: 'tree', caption: 'Первый Новый год вместе', sub: 'И ещё много-много других ♥', pal: { k: '#123a2c', g: '#3fa37a', G: '#1f5e4a', y: '#ffd56b', Y: '#fff3c0', r: '#e63950', b: '#8ad3ff', p: '#ff9ec4', t: '#7a4a1c' },
       rows: ['.......y........', '......yYy.......', '......kgk.......', '.....kgggk......', '....kgggGgk.....', '...kgrggggGk....',
         '.....kggGk......', '....kgggyGk.....', '...kgbggggGk....', '..kgggrggggGk...', '....kgggpGk.....', '...kgyggbgGk....',
-        '..kgggrgggyGk...', '.kggggggggggGk..', '.kkkkkktkkkkkk..', '......ktk.......'] },
-    { id: 'cocoa', caption: 'Тёплые вечера', pal: { k: '#4a2340', s: '#c8c3e6', m: '#ffffff', c: '#8a5232', r: '#ff6b9d', R: '#c8457a', w: '#ffd1e3', p: '#ffffff' },
-      rows: ['.....s...s......', '....s...s.......', '.....s...s......', '................', '.kkkkkkkkkkk....', '.kmcmmcccmck....',
-        '.krrrrrrrrrkkkk.', '.krwrrrrrrRk.rk.', '.krwrprprrRk.rk.', '.krrrppprrRk.rk.', '.krrrrprrrRkkkk.', '.krrrrrrrrRk....',
-        '..kRRRRRRRk.....', '...kkkkkkk......', 'kwwwwwwwwwwwk...', '.kkkkkkkkkkk....'] }
+        '..kgggrgggyGk...', '.kggggggggggGk..', '.kkkkkktkkkkkk..', '......ktk.......'] }
   ];
   PICS.forEach((p) => G.gfx.defineSprite('mem_' + p.id, { palette: p.pal, frames: [p.rows] }));
 
@@ -136,6 +162,8 @@
     G.gfx.draw(x, 'mem_' + pic.id, Math.round(cw * R / 2 - sz / 2), Math.round((ch / 2 - 1) * R - sz / 2), { scale: ps });
     return c;
   }
+
+  const CAP_LIFE = 2.7; // сколько держится подпись-воспоминание
 
   // ================= Сцена =================
   G.registerScene('level4', function () {
@@ -245,7 +273,7 @@
         G.audio.sfx('match');
         G.fx.burst(a.x, a.y, { kind: 'sparkle', count: 14 });
         G.fx.burst(b.x, b.y, { kind: 'sparkle', count: 14 });
-        caption = { pic: a.pic, text: a.pic.caption + ' ♥', t: 0 };
+        caption = { pic: a.pic, text: a.pic.sub ? a.pic.caption : a.pic.caption + ' ♥', sub: a.pic.sub || null, t: 0 };
         flying.push({ x0: (a.x + b.x) / 2, y0: (a.y + b.y) / 2 - 6, t: -0.15 });
       } else {
         a.shake = b.shake = 1;
@@ -292,12 +320,12 @@
             G.fx.burst(p.x, p.y, { kind: 'sparkle', count: 1, speed: 0.2 });
           }
         }
-        if (caption) { caption.t += dt; if (caption.t > 2.1) caption = null; }
+        if (caption) { caption.t += dt; if (caption.t > CAP_LIFE) caption = null; }
 
         // все пары найдены → волна, конфетти, победа
         if (found === PICS.length && !flying.length && finT < 0 && checkT === 0) {
           finT = 0;
-          if (caption) caption.t = Math.max(caption.t, 1.75);
+          if (caption) caption.t = Math.max(caption.t, CAP_LIFE - 0.35);
           G.level.toast('Все воспоминания собраны ♥', 2);
         }
         if (finT >= 0 && !completed) {
@@ -410,22 +438,32 @@
       if (!caption) return;
       const k = caption.t;
       const kin = U.clamp(k / 0.3, 0, 1);
-      const kout = U.clamp((2.1 - k) / 0.35, 0, 1);
+      const kout = U.clamp((CAP_LIFE - k) / 0.35, 0, 1);
       const a = Math.min(kin, kout);
       if (a <= 0) return;
-      const s = G.font.measure(caption.text, 2) + 52 <= G.W - 20 ? 2 : 1;
-      const tw = G.font.measure(caption.text, s);
-      const w = Math.min(G.W - 20, tw + 52), h = 32;
-      const cx = G.W / 2, cy = by + bh / 2;
+      // картинка ×2 слева, справа заголовок (×2, если влезает) и тёплая вторая строчка
+      const maxW = G.W - 20, padL = 48, padR = 10;
+      const subW = caption.sub ? G.font.measure(caption.sub) : 0;
+      const s = padL + Math.max(G.font.measure(caption.text, 2), subW) + padR <= maxW ? 2 : 1;
+      const tw = Math.max(G.font.measure(caption.text, s), subW);
+      const w = Math.min(maxW, padL + tw + padR), h = 42;
+      const cx = Math.round(G.W / 2), cy = Math.round(by + bh / 2);
+      const x0 = Math.round(cx - w / 2), y0 = Math.round(cy - h / 2);
       const sc = 0.6 + 0.4 * U.easeOutBack(kin);
       const pa = ctx.globalAlpha;
       ctx.save();
       ctx.globalAlpha = pa * a;
       ctx.translate(cx, cy - (1 - kout) * 8); ctx.scale(sc, sc); ctx.translate(-cx, -cy);
-      G.gfx.glow(ctx, cx, cy, Math.round(Math.min(w * 0.45, 70)), '#ff9ec4', 0.22);
-      G.gfx.panel(ctx, cx - w / 2, cy - h / 2, w, h, 'dialog');
-      G.gfx.draw(ctx, 'mem_' + caption.pic.id, Math.round(cx - w / 2 + 8), Math.round(cy - 8));
-      G.font.draw(ctx, caption.text, Math.round(cx - w / 2 + 30), cy, { valign: 'middle', color: '#ffffff', shadow: '#a8305c', scale: s });
+      G.gfx.glow(ctx, cx, cy, Math.round(Math.min(w * 0.45, 80)), '#ff9ec4', 0.22);
+      G.gfx.panel(ctx, x0, y0, w, h, 'dialog');
+      // «окошко» под картинкой
+      G.gfx.rect(ctx, x0 + 6, cy - 18, 36, 36, '#fff3e0');
+      G.gfx.rect(ctx, x0 + 6, cy - 18, 36, 1, '#ffffff');
+      G.gfx.draw(ctx, 'mem_' + caption.pic.id, x0 + 8, cy - 16, { scale: 2 });
+      const th = 7 * s, gap = caption.sub ? 5 : 0, blockH = th + (caption.sub ? gap + 7 : 0);
+      const ty = Math.round(cy - blockH / 2);
+      G.font.draw(ctx, caption.text, x0 + padL, ty, { color: '#ffffff', shadow: '#a8305c', scale: s });
+      if (caption.sub) G.font.draw(ctx, caption.sub, x0 + padL, ty + th + gap, { color: '#ffd1e3', shadow: '#140d2b' });
       ctx.restore();
       ctx.globalAlpha = pa;
     }

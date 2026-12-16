@@ -30,6 +30,15 @@
   const GARLANDS = [[480, 600, 10], [880, 1130, 26], [1870, 2040, 16]];
   const DECOR_TREES = [[30, 1], [205, 1.25], [395, 1], [680, 1.25], [850, 1], [1180, 1.25], [1385, 1], [1660, 1.25], [1790, 1]];
   const SNOWMEN = [255, 1560, 1760];
+  // Воспоминания: n-е собранное сердечко показывает n-ю фразу (по ходу уровня)
+  const MEMORIES = [
+    'Наш чёрный диванчик ♥',
+    'Первый поцелуй — там же ♥',
+    'Капчагай и наше море',
+    'Копим на Египет!',
+    'Наш первый Новый год вместе'
+  ];
+  const MEMO_LIFE = 2.8;     // ~0.3 с появление + ~2.5 с на экране
 
   // ---------- Спрайты уровня (рисуются кодом) ----------
   const mk = G.gfx.makeCanvas;
@@ -314,7 +323,7 @@
 
     // ---- состояние ----
     let P, hearts, hudHearts, flying, camX, state, meet, t, lastCP, respawnT, hintT, hintCooldown, firstFall;
-    let shownAllToast, fellCount, keyMode;
+    let shownAllToast, fellCount, keyMode, memo;
     const touch = new Map(); // pointerId → 'left' | 'right' | 'jump'
     let jumpTap = false, prevJumpHeld = false;
 
@@ -324,7 +333,7 @@
       hearts = HEARTS.map(([x, y], i) => ({ x, y, got: false, ph: i * 1.3 }));
       hudHearts = 0; flying = [];
       state = 'play'; meet = null; t = 0; lastCP = CHECKPOINTS[0]; respawnT = 0; hintT = 0; hintCooldown = 0;
-      firstFall = true; shownAllToast = false; fellCount = 0;
+      firstFall = true; shownAllToast = false; fellCount = 0; memo = null;
       movers.forEach((m) => { m.x = m.ax; m.y = m.ay; m.dx = 0; m.dy = 0; m.vx = 0; });
       wfx.clear(); sfx.clear();
       camX = camTarget();
@@ -519,6 +528,8 @@
           wfx.burst(h.x, hy, { kind: 'sparkle', count: 12 });
           wfx.text(h.x, hy - 10, '+1', { color: '#ffd1e3', outline: '#a8305c' });
           flying.push({ sx: h.x - camX, sy: hy, t: 0, dur: 0.75 });
+          const n = collected();
+          memo = { text: MEMORIES[Math.min(n, MEMORIES.length) - 1], t: 0, n };
           G.fx.shake(1, 0.12);
         }
       }
@@ -800,6 +811,36 @@
       ctx.restore();
     }
 
+    // Плашка-воспоминание: всплывает под HUD по центру, не мешает управлению
+    function drawMemo(ctx) {
+      if (!memo) return;
+      const k = memo.t;
+      const kin = U.clamp(k / 0.3, 0, 1);
+      const kout = U.clamp((MEMO_LIFE - k) / 0.4, 0, 1);
+      const a = Math.min(kin, kout);
+      if (a <= 0) return;
+      const tw = G.font.measure(memo.text);
+      const w = tw + 30, h = 19;
+      const cx = Math.round(G.W / 2);
+      const y = 42 + Math.round(Math.sin(G.time * 2.4) * 1) - Math.round((1 - kout) * 6);
+      const x = cx - Math.round(w / 2);
+      const sc = 0.55 + 0.45 * U.easeOutBack(kin);
+      const pa = ctx.globalAlpha;
+      ctx.save();
+      ctx.globalAlpha = pa * a;
+      ctx.translate(cx, y + h / 2); ctx.scale(sc, sc); ctx.translate(-cx, -(y + h / 2));
+      G.gfx.glow(ctx, cx, y + h / 2, Math.round(Math.min(w * 0.5, 70)), '#ff9ec4', 0.25);
+      G.gfx.panel(ctx, x, y, w, h, 'card');
+      // сердечко-значок слева и номер воспоминания точками справа
+      G.gfx.draw(ctx, 'heart', x + 10, y + h / 2, { anchor: 'center', frame: Math.floor(G.time * 4) % 4 });
+      G.font.draw(ctx, memo.text, x + 18, y + h / 2, { valign: 'middle', color: '#7a2950', heartColor: '#e63950' });
+      for (let i = 0; i < MEMORIES.length; i++) {
+        px(ctx, x + w - 7, y + 4 + i * 2, 2, 1, i < memo.n ? '#ff6b9d' : '#f1dcc6');
+      }
+      ctx.restore();
+      ctx.globalAlpha = pa;
+    }
+
     // Сенсорные кнопки
     function drawArrow(ctx, cx, cy, dir, col) {
       // dir: -1 влево, 1 вправо, 0 вверх
@@ -876,6 +917,7 @@
           updateMeet(dt);
         }
         hintT = Math.max(0, hintT - dt);
+        if (memo) { memo.t += dt; if (memo.t > MEMO_LIFE) memo = null; }
         updateFlying(dt);
         const k = 1 - Math.exp(-dt * (state === 'respawn' ? 3 : 5));
         camX = U.lerp(camX, camTarget(), k);
@@ -901,6 +943,7 @@
           G.gfx.draw(ctx, 'heart', p.x, p.y, { anchor: 'center', scale: p.s, frame: Math.floor(G.time * 8) % 4 });
         }
         drawControls(ctx, heldState());
+        drawMemo(ctx);
         G.ui.hud(ctx, { title: lv.title, hearts: hudHearts, target: lv.target });
         sfx.draw(ctx);
       },
@@ -923,7 +966,7 @@
     };
     // отладка/автотест
     scene._debug = { get P() { return P; }, get hearts() { return hearts; }, get state() { return state; }, get camX() { return camX; },
-      get hud() { return hudHearts; }, movers, touch, HEARTS, HIM_X, CHECKPOINTS, get lastCP() { return lastCP; } };
+      get hud() { return hudHearts; }, get memo() { return memo; }, MEMORIES, movers, touch, HEARTS, HIM_X, CHECKPOINTS, get lastCP() { return lastCP; } };
     return scene;
   });
 })();
