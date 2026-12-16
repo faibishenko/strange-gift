@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, minimum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#140d2b">
+<meta name="color-scheme" content="dark">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="format-detection" content="telephone=no">
+<title>Странный подарок</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<canvas id="game"></canvas>
+<noscript><p class="nojs">Для игры нужен включённый JavaScript ♥</p></noscript>
+
+<!-- Настройки (ссылка на подсказку) -->
+<script src="config.js"></script>
+
+<!-- Ядро -->
+<script src="js/core/util.js"></script>
+<script src="js/core/gfx.js"></script>
+<script src="js/core/font.js"></script>
+<script src="js/core/fx.js"></script>
+<script src="js/core/audio.js"></script>
+<script src="js/core/save.js"></script>
+<script src="js/core/input.js"></script>
+<script src="js/core/ui.js"></script>
+<script src="js/core/level.js"></script>
+
+<!-- Данные -->
+<script src="js/data/sprites.js"></script>
+<script src="js/data/levels.js"></script>
+
+<!-- Библиотеки -->
+<script src="js/lib/qr.js"></script>
+
+<!-- Сцены ядра -->
+<script src="js/scenes/title.js"></script>
+<script src="js/scenes/map.js"></script>
+<script src="js/scenes/final.js"></script>
+
+<!-- Уровни -->
+<script src="js/levels/level1.js"></script>
+<script src="js/levels/level2.js"></script>
+<script src="js/levels/level3.js"></script>
+<script src="js/levels/level4.js"></script>
+<script src="js/levels/level5.js"></script>
+
+<!-- Запуск (всегда последним) -->
+<script src="js/core/main.js"></script>
+</body>
+</html>

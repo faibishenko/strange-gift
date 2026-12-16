@@ -1,0 +1,4 @@
+docs/
+tools/
+.claude/
+*.ps1
