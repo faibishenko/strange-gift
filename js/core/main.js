@@ -179,7 +179,19 @@
   const rotSnow = G.fx.snowLayer({ count: 45, w: () => rotSize.w, h: () => rotSize.h });
 
   // ---------- Полноэкранный режим ----------
+  // Игрок однажды попросил полный экран — значит, возвращаем его, если браузер
+  // сам из него вышел (например, после скачивания рисунка).
+  let wantFullscreen = false;
+  const isAppMode = () => {
+    try { return matchMedia('(display-mode: fullscreen)').matches || matchMedia('(display-mode: standalone)').matches; } catch (e) { return false; }
+  };
+  // pointerup у касаний — «пользовательский жест», в нём браузер разрешает requestFullscreen
+  window.addEventListener('pointerup', () => {
+    if (wantFullscreen && !document.fullscreenElement && !isAppMode()) G.requestFullscreen();
+  }, true);
+
   G.requestFullscreen = function () {
+    wantFullscreen = true;
     try {
       const el = document.documentElement;
       if (!document.fullscreenElement && el.requestFullscreen) {
