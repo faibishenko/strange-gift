@@ -430,7 +430,7 @@
         hero.wide = WIDE_T;
         G.audio.sfx('unlock');
         G.fx.burst(bx, by, { kind: 'sparkle', count: 18 });
-        G.fx.text(U.clamp(hero.x, 46, G.W - 46), RIM - 34, 'Сила качалки!', { color: '#ffd56b', outline: '#5a1030', life: 1.6, rise: 14 });
+        G.fx.text(U.clamp(hero.x, 74, G.W - 74), RIM - 34, 'Го делать болгарские выпады!', { color: '#ffd56b', outline: '#5a1030', life: 1.6, rise: 14 });
         return;
       }
       caught += K.pts;

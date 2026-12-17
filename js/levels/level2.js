@@ -211,7 +211,7 @@
       G.fx.burst(sx, sy, { kind: 'sparkle', count: 6 });
       G.fx.text(sx, sy - 10, '+1', { color: '#ffd56b' });
       // мимолётные отсылки к нашей поездке
-      const ref = collected === 2 ? 'Наше море ♥' : collected === 4 ? 'Капчагай ♥' : null;
+      const ref = collected === 2 ? '10000 литров пива' : collected === 4 ? 'Шашлыки ♥' : null;
       if (ref) G.fx.text(U.clamp(sx + 10, 40, G.W - 40), U.clamp(sy - 26, 48, 150), ref, { color: '#ffd1e3', outline: '#5a1030', life: 1.8, rise: 10 });
       flyers.push({ x0: sx, y0: sy, t: 0 });
       if (collected === lv.target) G.level.toast('Все сердечки собраны ♥', 2);

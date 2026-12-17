@@ -110,8 +110,8 @@
   G.registerScene('final', function () {
     const DAYS = U.daysTogether();
     const LINES = [
-      'Помнишь наш диванчик? ♥',
-      'Наш первый Новый год вместе… и уже ' + DAYS + ' ' + U.plural(DAYS, 'день', 'дня', 'дней') + ' рядом',
+      'Помнишь эту фотку? Милая ♥',
+      'Наш первый Новый год вместе… и уже ' + DAYS + ' ' + U.plural(DAYS, 'день', 'дня', 'дней') + ' рядом. Почти полтора года ♥',
       'Ты прошла все испытания ♥',
       'Но самое интересное только начинается…',
       'У меня для тебя есть кое-что особенное!'
@@ -120,7 +120,7 @@
     let t = 0;
     let phase = 'walk';      // walk → reveal (Дед Мороз снимает костюм) → sit → meet → text → card
     let pieces = [];         // слетевшие шапка и борода
-    let poofed = false, revealHearts = false;
+    let poofed = false, revealHearts = false, bigHearts = false;
     let phaseT = 0;
     let line = 0, typed = 0, typeAcc = 0, holdT = 0;
     let cardK = 0;           // 0..1 выезд карточки
@@ -286,7 +286,8 @@
             fx.burst(pr.x, WALK_Y - 40, { kind: 'hearts', count: 12, radial: true, speed: 1 });
           }
           for (const pc of pieces) { pc.vy += 260 * dt; pc.x += pc.vx * dt; pc.y += pc.vy * dt; pc.rot += pc.vr * dt; }
-          if (phaseT > 4.6) startSit();
+          if (!bigHearts && phaseT >= 4.8) { bigHearts = true; G.audio.sfx('heart'); fx.burst(hm.x, WALK_Y - 60, { kind: 'hearts', count: 16, radial: true, speed: 1.2 }); }
+          if (phaseT > 7.2) startSit();
         } else if (phase === 'sit') {
           if (phaseT > 0.55) {
             phase = 'meet'; phaseT = 0;
@@ -361,7 +362,10 @@
         } else if (phase === 'walk') {
           startReveal();            // ускорить: сразу к раскрытию
         } else if (phase === 'reveal') {
-          if (phaseT < 1.3) phaseT = 1.3; else if (phaseT > 2.4) startSit();
+          if (phaseT < 1.3) phaseT = 1.3;
+          else if (phaseT > 2.2 && phaseT < 3.4) phaseT = 3.4;
+          else if (phaseT > 3.8 && phaseT < 4.8) phaseT = 4.8;
+          else if (phaseT > 5.4) startSit();
         } else if (phase === 'sit') {
           phaseT = Math.max(phaseT, 0.5);
         } else if (phase === 'meet') {
@@ -388,8 +392,8 @@
       const x0 = -10 + cam, x1 = W + 10 + cam;   // видимая часть мира
       drawWall(ctx, x0, x1);
       windows().forEach((w, i) => drawWindow(ctx, w, i));
-      drawDoor(ctx, cx - 172, '213');
-      drawDoor(ctx, cx + 172, '215');
+      drawDoor(ctx, cx - 172, '1412');
+      drawDoor(ctx, cx + 172, '503');
       // гирлянда по стене (под потолком) и над окнами
       G.gfx.garland(ctx, x0 - 10, cx, 1, 9, t, { step: 12 });
       G.gfx.garland(ctx, cx, x1 + 10, 1, 9, t, { step: 12, phase: 3 });
@@ -519,7 +523,8 @@
       ctx.fillStyle = '#ffd56b'; ctx.fillRect(x + w - 7, y + 52, 3, 2);
       ctx.fillStyle = '#c9a25a'; ctx.fillRect(x + w - 7, y + 54, 1, 2);
       // табличка с номером
-      G.gfx.panel(ctx, x + w / 2 - 12, y + 12, 24, 13, 'gold');
+      const pw = Math.max(24, G.font.measure(num) + 8);
+      G.gfx.panel(ctx, Math.round(x + w / 2 - pw / 2), y + 12, pw, 13, 'gold');
       G.font.draw(ctx, num, x + w / 2, y + 15, { align: 'center', color: '#ffe9a8' });
     }
 
@@ -643,7 +648,9 @@
           for (const pc of pieces) G.gfx.draw(ctx, pc.spr, pc.x, pc.y, { anchor: 'center', scale: 2, rot: pc.rot, flip: true });
         }
         if (phaseT > 0.25 && phaseT < 1.2) drawBubble(ctx, hm.x, 'Хо-хо-хо!');
-        if (phaseT > 1.6) drawBubble(ctx, hm.x, 'Я твой Дед Мороз ♥');
+        if (phaseT > 1.6 && phaseT < 3.4) drawBubble(ctx, hm.x, 'Я рад быть в этот день дедом...');
+        else if (phaseT >= 3.4 && phaseT < 4.8) drawBubble(ctx, hm.x, 'ДЕДОМ МОРОЗОМ.');
+        else if (phaseT >= 4.8) drawBubble(ctx, hm.x, 'ТВОИМ ДЕДОМ МОРОЗОМ! ♥');
         return;
       }
       if (phase === 'sit') {

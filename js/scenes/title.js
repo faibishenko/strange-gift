@@ -43,7 +43,7 @@
     }
 
     const MOON = { dx: 46, y: 36, r: 12 };
-    const NOTE_TEXT = 'Секрет: самое уютное место на свете — наш чёрный диванчик. Потому что там\u00A0ты\u00A0♥';
+    const NOTE_TEXT = 'Луна красивая, как и ты. Но ты начни играть\u00A0)';
     function moonX() { return G.W - MOON.dx; }
 
     function tapMoon() {
@@ -157,8 +157,10 @@
       ctx.globalAlpha = 1;
     }
 
+    let dropT = 0;   // старт анимации «буквы падают»
     const scene = {
       enter() {
+        dropT = G.time + 0.3;
         layout();
         G.audio.music('title');
       },
@@ -223,8 +225,8 @@
         // заголовок
         const cx = W / 2;
         G.gfx.glow(ctx, cx, 50, 70, '#ff6b9d', 0.12 + 0.04 * Math.sin(t * 2));
-        drawTitle(ctx, 'Странный', cx, 24);
-        drawTitle(ctx, 'подарок', cx, 52);
+        drawTitle(ctx, 'Странный', cx, 24, dropT);
+        drawTitle(ctx, 'подарок', cx, 52, dropT + 0.65);
         G.font.draw(ctx, 'Привет, Принцесса! В честь нашего первого Нового года вместе для тебя приготовлено маленькое приключение…', cx, 84, {
           align: 'center', color: '#ffd1e3', shadow: '#140d2b', maxWidth: Math.min(W - 60, 260), lineHeight: 11
         });
@@ -246,9 +248,9 @@
     };
 
     // Крупный волнистый заголовок с блеском
-    function drawTitle(ctx, text, cx, y) {
+    function drawTitle(ctx, text, cx, y, drop) {
       const sc = 3;
-      const o = { align: 'center', scale: sc, wave: true };
+      const o = { align: 'center', scale: sc, drop };
       G.font.draw(ctx, text, cx, y + 2, Object.assign({ color: '#2a0f3a' }, o));
       G.font.draw(ctx, text, cx, y, Object.assign({ color: '#ff6b9d', outline: '#2a0f3a' }, o));
       // светлая верхняя половина букв

@@ -34,5 +34,5 @@ window.GIFT_CONFIG = {
   herName: 'Принцесса',
   // relationshipStart — день, когда мы начали встречаться (ГГГГ-ММ-ДД).
   // От него считается «Вместе уже N дней» на карте и в финале.
-  relationshipStart: '2026-07-25'
+  relationshipStart: '2025-07-25'
 };

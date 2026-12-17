@@ -253,6 +253,14 @@
     return out;
   }
 
+  function bounce(p) {
+    const n = 7.5625, d = 2.75;
+    if (p < 1 / d) return n * p * p;
+    if (p < 2 / d) return n * (p -= 1.5 / d) * p + 0.75;
+    if (p < 2.5 / d) return n * (p -= 2.25 / d) * p + 0.9375;
+    return n * (p -= 2.625 / d) * p + 0.984375;
+  }
+
   function drawLine(ctx, line, x, y, color, sc, o, idx0, heartCol) {
     let cx = x;
     const ch0 = glyphCanvas(' ', color).height;
@@ -263,8 +271,17 @@
         const col = ch === '♥' ? heartCol : color;
         const img = glyphCanvas(ch, col);
         let dy = 0;
-        if (o.wave) dy = Math.sin(G.time * 3.2 + (idx0 + i) * 0.5) * 1.3 * sc;
-        ctx.drawImage(img, cx, y + dy - TOP * sc, img.width * sc, ch0 * sc);
+        if (o.drop != null) {
+          // буквы по очереди падают сверху с отскоком, потом по ним раз в пару секунд бежит «прыжок»
+          const k = idx0 + i;
+          const lt = G.time - o.drop - k * 0.07;
+          if (lt < 0) { cx += (g.w + SPACING) * sc; continue; }
+          const p = Math.min(1, lt / 0.55);
+          dy = -(1 - bounce(p)) * 46;
+          const rp = ((G.time - o.drop - 1.2) % 2.8) - k * 0.055;
+          if (G.time - o.drop > 1.2 && rp > 0 && rp < 0.32) dy -= Math.sin(rp / 0.32 * Math.PI) * 2.6 * sc;
+        } else if (o.wave) dy = Math.sin(G.time * 3.2 + (idx0 + i) * 0.5) * 1.3 * sc;
+        ctx.drawImage(img, cx, Math.round(y + dy - TOP * sc), img.width * sc, ch0 * sc);
       }
       cx += (g.w + SPACING) * sc;
     }

@@ -32,6 +32,7 @@
     L.index = levelIndex;
     L.paused = true;
     L.mode = 'intro';
+    L.dropT = G.time + 0.25;
     t = 0; page = 0; typed = 0; typeAcc = 0;
     G.ui.hudReset();
     buildIntro();
@@ -228,7 +229,7 @@
     const n = L.index + 1;
     G.gfx.panel(ctx, r.x + 10, r.y - 7, r.w - 20, r.ts === 2 ? 37 : 30, 'dialog');
     G.font.draw(ctx, 'Уровень ' + n, r.x + r.w / 2, r.y - 1, { align: 'center', color: '#ff9ec4' });
-    G.font.draw(ctx, L0.title, r.x + r.w / 2, r.y + 10, { align: 'center', color: '#ffffff', shadow: '#a8305c', wave: true, scale: r.ts });
+    G.font.draw(ctx, L0.title, r.x + r.w / 2, r.y + 10, { align: 'center', color: '#ffffff', shadow: '#a8305c', drop: L.dropT, scale: r.ts });
 
     // портрет «его»
     const px = r.x + 10, py = r.y + 36;

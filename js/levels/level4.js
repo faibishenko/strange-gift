@@ -16,14 +16,14 @@
 
   // caption — крупная подпись при совпадении, sub — тёплая вторая строчка
   const PICS = [
-    { id: 'sword', caption: 'Наши катки', sub: 'Вместе мы непобедимы', pal: { k: K, w: '#ffffff', s: '#dfe6f2', S: '#8f9bb8', g: '#f5b324', b: '#7a4a1c', r: '#e63950', R: '#a8203a' },
+    { id: 'sword', caption: 'Наши катки', sub: 'Не поднимай звёзды больше, чем у меня...', pal: { k: K, w: '#ffffff', s: '#dfe6f2', S: '#8f9bb8', g: '#f5b324', b: '#7a4a1c', r: '#e63950', R: '#a8203a' },
       rows: SWORD.map((s, i) => s + SHIELD[i]) },
-    { id: 'gym', caption: 'Качалка вместе', sub: 'Становимся сильнее вдвоём', pal: { k: K, w: '#ff9ec4', D: '#d9477e', s: '#e6ebf3', S: '#9aa3b8' },
+    { id: 'gym', caption: 'Качалка вместе', sub: '«Я не хочу делать болгарские!!»', pal: { k: K, w: '#ff9ec4', D: '#d9477e', s: '#e6ebf3', S: '#9aa3b8' },
       rows: ['................', '................', '................', '..kkkk....kkkk..', '..kwDk....kwDk..', '..kwDk....kwDk..',
         'kkkwDkkkkkkwDkkk', 'kskwDksssskwDksk', 'kSkwDkSSSSkwDkSk', 'kkkwDkkkkkkwDkkk', '..kwDk....kwDk..', '..kwDk....kwDk..',
         '..kkkk....kkkk..', '................', '................', '................'] },
     // Капчагай: заснеженные горы, солнце, вода водохранилища с солнечной дорожкой
-    { id: 'sea', caption: 'Капчагай', sub: 'Наше море и наши горы', pal: { k: '#1f3b6b', b: '#9fdcff', B: '#c8ecff', c: '#ffffff', y: '#ffd56b', Y: '#fff3c0',
+    { id: 'sea', caption: 'Капчагай', sub: 'Шашлыки, море, пивасик, кайф', pal: { k: '#1f3b6b', b: '#9fdcff', B: '#c8ecff', c: '#ffffff', y: '#ffd56b', Y: '#fff3c0',
       m: '#a99ee6', M: '#7468bc', h: '#34507f', w: '#4a8fd6', l: '#bfe6ff', o: '#ffd56b' },
       rows: [
         '.kkkkkkkkkkkkkk.',
@@ -43,7 +43,7 @@
         'kwwwwwlwwwwwwwwk',
         '.kkkkkkkkkkkkkk.'] },
     // Наш чёрный диванчик с подушкой-сердечком
-    { id: 'sofa', caption: 'Наш диванчик', sub: 'Там был наш первый поцелуй ♥', pal: { k: '#0c0814', a: '#2a2438', A: '#1a1524', h: '#4a4262', H: '#8a82a8',
+    { id: 'sofa', caption: 'Диванчики на 9 этаже', sub: 'Помнишь, что было на диванчиках? ♥', pal: { k: '#0c0814', a: '#2a2438', A: '#1a1524', h: '#4a4262', H: '#8a82a8',
       r: '#ff4f7e', R: '#c8284f', w: '#ffffff', p: '#ffb3cf', l: '#7a4a1c' },
       rows: [
         '................',
@@ -62,16 +62,32 @@
         '..l..........l..',
         '................',
         '................'] },
-    { id: 'home', caption: 'Ты у меня в гостях', sub: 'Самые уютные вечера', pal: { k: K, w: '#ffffff', r: '#e63950', c: '#b0553a', f: '#e8a66a', y: '#ffd56b', Y: '#fff3c0', d: '#7a4a1c', g: '#ffd56b' },
+    { id: 'home', caption: 'Ты у меня в гостях', sub: 'Алматушечка в сердце ♥', pal: { k: K, w: '#ffffff', r: '#e63950', c: '#b0553a', f: '#e8a66a', y: '#ffd56b', Y: '#fff3c0', d: '#7a4a1c', g: '#ffd56b' },
       rows: ['................', '................', '.......kk..kkk..', '......kwwk.kck..', '.....kwwwwkkck..', '....kwwrrwwkck..',
         '...kwrrrrrrwk...', '..kwrrrrrrrrwk..', '.kwrrrrrrrrrrwk.', 'kkkkkkkkkkkkkkkk', '.kfkkkkfffffffk.', '.kfkyykfkkkkffk.',
         '.kfkyYkfkddkffk.', '.kfkkkkfkdgkffk.', '.kffffffkddkffk.', '.kkkkkkkkkkkkkk.'] },
-    { id: 'crown', caption: 'Моя Принцесса', sub: 'Самая красивая на свете', pal: { k: '#6b3a10', g: '#ffd56b', G: '#e09a2a', p: '#ff9ec4', r: '#e63950', R: '#a8203a' },
-      rows: ['................', '................', '................', '.pp....pp....pp.', '.kk....kk....kk.', '.kgk..kggk..kgk.',
-        '.kgk..kggk..kgk.', '.kggkkggggkkggk.', '.kggggggggggggk.', '.kgggpgrrgpgggk.', '.kgggggrRgggggk.', '.kGGGGGGGGGGGGk.',
-        '.kkkkkkkkkkkkkk.', '................', '................', '................'] },
+    // Кино под пивасик: экран с сердечком и кружка пива
+    { id: 'movie', caption: 'Фильмы под пивасик', sub: 'Наши самые уютные вечера ♥', pal: { k: '#2a1830', S: '#8fb8ff', s: '#3d5a9e', r: '#ff4f7e',
+      b: '#6a5a7a', Y: '#fff3e0', y: '#f5b324', G: '#ffe066' },
+      rows: [
+        '................',
+        '................',
+        'kkkkkkkkkk......',
+        'kSSSSSSSSk......',
+        'kssrsrsssk..YYY.',
+        'ksrrrrrssk.YYYYY',
+        'kssrrrsssk.kYYYk',
+        'ksssrssssk.kyGyk',
+        'ksssssSSsk.kyyyk',
+        'kkkkkkkkkk.kyGyk',
+        '...kbbk....kyyyk',
+        '..kkkkkk...kkkkk',
+        '................',
+        '................',
+        '................',
+        '................'] },
     // Египет: пирамиды (у большой — золотая верхушка), солнце, песок
-    { id: 'egypt', caption: 'Копим на Египет', sub: 'Скоро — к пирамидам!', pal: { k: '#6b3a10', b: '#8fd3ff', y: '#ffd56b', Y: '#fff3c0', g: '#ffe066',
+    { id: 'egypt', caption: 'Египет', sub: 'Чё, в Египет когда?', pal: { k: '#6b3a10', b: '#8fd3ff', y: '#ffd56b', Y: '#fff3c0', g: '#ffe066',
       p: '#ffdc8f', P: '#c98a36', q: '#f0c878', Q: '#a86e26', s: '#f5c66b', S: '#dca04a' },
       rows: [
         '.kkkkkkkkkkkkkk.',

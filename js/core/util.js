@@ -73,7 +73,7 @@
       return many;
     },
     // Целые календарные дни от GIFT_CONFIG.relationshipStart до date (по локальной дате).
-    // 25.07.2026 → 31.12.2026 = 159. До начала — 0.
+    // 25.07.2025 → 31.12.2026 = 524. До начала — 0.
     daysTogether: (date) => {
       const s = startDate();
       if (!s) return 0;
@@ -91,14 +91,10 @@
       if (d.getDate() < s.d) m--;
       return Math.max(0, m);
     },
-    // Подпись для счётчика: «Вместе уже 159 дней ♥» → «Уже полгода вместе ♥» → месяцы → годы
+    // Подпись для счётчика: «Вместе уже 524 дня ♥»
     togetherLabel: (date) => {
-      const m = U.monthsTogether(date);
-      if (m < 6) { const n = U.daysTogether(date); return 'Вместе уже ' + n + ' ' + U.plural(n, 'день', 'дня', 'дней') + ' ♥'; }
-      if (m === 6) return 'Уже полгода вместе ♥';
-      if (m < 12) return 'Вместе уже ' + m + ' ' + U.plural(m, 'месяц', 'месяца', 'месяцев') + ' ♥';
-      const y = Math.floor(m / 12);
-      return 'Вместе уже ' + (y === 1 ? 'год' : y + ' ' + U.plural(y, 'год', 'года', 'лет')) + ' ♥';
+      const n = U.daysTogether(date);
+      return 'Вместе уже ' + n + ' ' + U.plural(n, 'день', 'дня', 'дней') + ' ♥';
     }
   };
 

@@ -29,7 +29,7 @@
     const snow = G.fx.snowLayer({ count: 60, wind: 4 });
     const fx = G.fx.create();
     let t = 0;
-    const together = U.togetherLabel();   // «Вместе уже 159 дней ♥»
+    const together = U.togetherLabel();   // «Вместе уже 524 дня ♥»
 
     // Маркер принцессы
     const hero = { node: 0, x: 0, y: 0, walking: false, from: 0, to: 0, k: 0, frame: 0, flip: false, stepAcc: 0 };
