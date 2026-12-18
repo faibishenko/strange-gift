@@ -106,10 +106,25 @@
         'ksssSSSssssssssk',
         'ksssssssssSSSssk',
         '.kkkkkkkkkkkkkk.'] },
-    { id: 'tree', caption: 'Первый Новый год вместе', sub: 'И ещё много-много других ♥', pal: { k: '#123a2c', g: '#3fa37a', G: '#1f5e4a', y: '#ffd56b', Y: '#fff3c0', r: '#e63950', b: '#8ad3ff', p: '#ff9ec4', t: '#7a4a1c' },
-      rows: ['.......y........', '......yYy.......', '......kgk.......', '.....kgggk......', '....kgggGgk.....', '...kgrggggGk....',
-        '.....kggGk......', '....kgggyGk.....', '...kgbggggGk....', '..kgggrggggGk...', '....kgggpGk.....', '...kgyggbgGk....',
-        '..kgggrgggyGk...', '.kggggggggggGk..', '.kkkkkktkkkkkk..', '......ktk.......'] }
+    // Парк аттракционов: колесо обозрения с цветными кабинками
+    { id: 'park', caption: 'Парк аттракционов', sub: 'Голова кружится… от тебя ♥', pal: { k: K, w: '#b79acb', r: '#e63950', y: '#f5b324', b: '#4a8fd6', p: '#ff6b9d', G: '#3fa37a' },
+      rows: [
+        '.......rr.......',
+        '..yy.kkrrkk.bb..',
+        '..yykw.ww.wkbb..',
+        '...kw..ww..wk...',
+        '...k.w.ww.w.k...',
+        '..k...wwww...k..',
+        '.ppwwwwkkwwwwGG.',
+        '.ppwwwwkkwwwwGG.',
+        '..k...wwww...k..',
+        '...k.w.ww.w.k...',
+        '...kw.kwwk.wk...',
+        '..bbkwkwwkwkyy..',
+        '..bb.kkrrkk.yy..',
+        '.....k.rr.k.....',
+        '....kk....kk....',
+        '..kkkkkkkkkkkk..'] }
   ];
   PICS.forEach((p) => G.gfx.defineSprite('mem_' + p.id, { palette: p.pal, frames: [p.rows] }));
 

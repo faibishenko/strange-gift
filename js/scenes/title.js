@@ -43,7 +43,7 @@
     }
 
     const MOON = { dx: 46, y: 36, r: 12 };
-    const NOTE_TEXT = 'Луна красивая, как и ты. Но ты начни играть\u00A0)';
+    const NOTE_TEXT = 'Луна красивая, как и ты. Но ты начни играть)';
     function moonX() { return G.W - MOON.dx; }
 
     function tapMoon() {
